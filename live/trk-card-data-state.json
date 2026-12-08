@@ -1,14 +1,13 @@
 {
- "last_attempt_cycle": "2026-12-07",
- "last_attempt_date_jst": "2026-12-08",
- "last_attempt_at": "2026-12-07T16:43:53+00:00",
+ "last_attempt_cycle": "2026-12-08",
+ "last_attempt_date_jst": "2026-12-09",
+ "last_attempt_at": "2026-12-08T16:21:31+00:00",
  "requests": [
   "filters",
-  "card_data_window",
-  "color_ratings"
+  "card_data_window"
  ],
  "card_data_called": true,
- "color_ratings_called": true,
+ "color_ratings_called": false,
  "filters_has_trk": true,
  "filters_expansions": [
   "TRK",
@@ -92,11 +91,11 @@
  ],
  "window_answer": {
   "rows": 336,
-  "games_sum": 9715215
+  "games_sum": 9962167
  },
  "rows": 336,
- "games_sum": 9715215,
- "url": "https://www.17lands.com/api/card_data?expansion=TRK&event_type=PremierDraft&start_date=2026-11-10&end_date=2026-12-07",
- "result": "saved 336 rows (window 2026-11-10..2026-12-07)",
- "color_ratings_result": "saved 71 rows (2026-11-10..2026-12-07)"
+ "games_sum": 9962167,
+ "url": "https://www.17lands.com/api/card_data?expansion=TRK&event_type=PremierDraft&start_date=2026-11-10&end_date=2026-12-08",
+ "result": "saved 336 rows (window 2026-11-10..2026-12-08)",
+ "color_ratings_result": "full 28-day window already saved; no request"
 }
