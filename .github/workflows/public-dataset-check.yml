@@ -1,0 +1,46 @@
+name: Public dataset check
+# Has 17Lands published the game data of the set that waits for scoring? HEAD requests only, see
+# scripts/public_dataset_check.py; it never downloads or scores anything.
+# TRK was found on 2026-12-22 (17Lands updated it on 2026-12-08), so the daily run is off. For the next set, change CODE in
+# the script and put the schedule back:
+#   schedule:
+#     - cron: '47 3 * * *' # 12:47 JST (GitHub often starts this hours late; that does not matter here)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/public-dataset-check.yml'
+      - 'scripts/public_dataset_check.py'
+permissions:
+  contents: write
+concurrency:
+  group: public-dataset-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            live
+            scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p test_public_dataset_check.py
+      - run: python scripts/public_dataset_check.py
+      - name: Save the status
+        run: |
+          git add live/*-public-game-status.json
+          if git diff --cached --quiet; then echo 'nothing to save'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update public dataset status'
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo 'push failed after retries' >&2; exit 1
