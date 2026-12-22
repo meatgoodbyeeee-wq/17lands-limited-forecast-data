@@ -32,7 +32,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: mvn -B -q -pl forge-gui-desktop -am install -DskipTests -Dcheckstyle.skip
+      - run: |
+          for i in 1 2 3 4 5; do
+            mvn -B -q -U -pl forge-gui-desktop -am install -DskipTests -Dcheckstyle.skip && exit 0
+            echo "retry $i"; sleep $((i * 30))
+          done
+          exit 1
         working-directory: forge
       - run: |
           mkdir pkg && cp forge/forge-gui-desktop/target/*-jar-with-dependencies.jar pkg/forge.jar
