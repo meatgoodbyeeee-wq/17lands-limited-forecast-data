@@ -17,11 +17,13 @@ jobs:
     outputs:
       limit: ${{ steps.req.outputs.limit }}
       jobs: ${{ steps.req.outputs.jobs }}
+      arms: ${{ steps.req.outputs.arms }}
     steps:
       - uses: actions/checkout@v4
       - id: req
         run: |
           echo "limit=$(sed -n 's/^limit=//p' research/forge_mc/run.request)" >> "$GITHUB_OUTPUT"
+          echo "arms=$(sed -n 's/^arms=//p' research/forge_mc/run.request)" >> "$GITHUB_OUTPUT"
           echo "jobs=$(sed -n 's/^jobs=//p' research/forge_mc/run.request)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
@@ -52,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [MCBroad, NoMC]
+        arm: ${{ fromJSON(needs.build.outputs.arms) }}
         job: ${{ fromJSON(needs.build.outputs.jobs) }}
     runs-on: ubuntu-latest
     timeout-minutes: 350

@@ -62,7 +62,7 @@ def start(k):
            "-s", SEED, "-a", PROFILE, "-mc", MC, "-q"] + (["-n", str(LIMIT)] if LIMIT else [])
     env = dict(os.environ, L1_LOG=log, FORGE_SIM_SEEN="1")
     return subprocess.Popen(cmd, cwd=os.path.join(REPO, "forge-gui"), env=env, stdout=open(out, "w"),
-                            stderr=subprocess.STDOUT)
+                            stderr=open(out + ".err", "w"))
 
 
 def finish(k, code):
@@ -72,8 +72,8 @@ def finish(k, code):
             if code:
                 raise RuntimeError(f"exit code {code}")
             return convert(f"{OUT}.{k}.log", f"{OUT}.{k}.out")
-        except (OSError, RuntimeError) as ex:
-            tail = open(f"{OUT}.{k}.out", errors="replace").read()[-3000:]
+        except (OSError, RuntimeError, ValueError, IndexError) as ex:
+            tail = "".join(open(f"{OUT}.{k}.out{x}", errors="replace").read()[-2000:] for x in ("", ".err"))
             attempts.append(f"part {k} attempt {attempt}: {ex}")
             print(attempts[-1], "\n", tail, flush=True)
             if attempt < 3:
@@ -81,7 +81,10 @@ def finish(k, code):
     sys.exit(f"part {k} failed 3 times")
 
 
-procs = [start(k) for k in range(PARTS)]
+procs = []
+for k in range(PARTS):  # 同時に起動すると、初回のフォルダ作成がぶつかって落ちる
+    procs.append(start(k))
+    time.sleep(10)
 codes = [p.wait() for p in procs]
 games = []
 for k in range(PARTS):
@@ -91,7 +94,7 @@ expected = PARTS * LIMIT if LIMIT else n * (n - 1) // 2
 if len(games) != expected:
     sys.exit(f"games {len(games)} / {expected}")
 json.dump(games, open(OUT, "w"))
-text = "".join(open(f"{OUT}.{k}.out", errors="replace").read() for k in range(PARTS))
+text = "".join(open(f"{OUT}.{k}.out{x}", errors="replace").read() for k in range(PARTS) for x in ("", ".err"))
 info = {"games": len(games), "seconds": round(time.time() - t0), "retries": attempts, "no_winner": sum(g["winner"] is None for g in games),
         "timeouts": sum(g["timeouts"] for g in games), "exceptions": text.count("Exception"),
         "skipped_abilities": text.count("AI could not evaluate"),
