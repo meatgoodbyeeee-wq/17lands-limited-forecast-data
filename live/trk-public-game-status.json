@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "set": "TRK",
+ "dataset_url": "https://17lands-public.s3.amazonaws.com/analysis_data/game_data/game_data_public.TRK.PremierDraft.csv.gz",
+ "checked_at": "2026-12-22T05:56:56+00:00",
+ "status": "check_failed",
+ "first_available_at": null,
+ "target": {
+  "http_status": 403
+ },
+ "control": {
+  "set": "HOB",
+  "http_status": 403
+ }
+}
