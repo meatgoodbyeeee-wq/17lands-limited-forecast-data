@@ -51,27 +51,48 @@ def convert(log_path, out_path):
 
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-t0, procs = time.time(), []
-for k in range(PARTS):
+t0, attempts = time.time(), []
+
+
+def start(k):
     log, out = f"{OUT}.{k}.log", f"{OUT}.{k}.out"
     if os.path.exists(log):
         os.remove(log)
-    cmd = ["java", "-Xmx3g", "-XX:+UseSerialGC", "-jar", JAR, "sim", "-D", DECKS, "-pairs", str(k), str(PARTS),
+    cmd = ["java", "-Xmx2g", "-XX:+UseSerialGC", "-jar", JAR, "sim", "-D", DECKS, "-pairs", str(k), str(PARTS),
            "-s", SEED, "-a", PROFILE, "-mc", MC, "-q"] + (["-n", str(LIMIT)] if LIMIT else [])
     env = dict(os.environ, L1_LOG=log, FORGE_SIM_SEEN="1")
-    procs.append(subprocess.Popen(cmd, cwd=os.path.join(REPO, "forge-gui"), env=env, stdout=open(out, "w"),
-                                  stderr=subprocess.STDOUT))
+    return subprocess.Popen(cmd, cwd=os.path.join(REPO, "forge-gui"), env=env, stdout=open(out, "w"),
+                            stderr=subprocess.STDOUT)
+
+
+def finish(k, code):
+    """落ちた分割は最初からやり直す(乱数の種は試合ごとに決まっている)。"""
+    for attempt in range(1, 4):
+        try:
+            if code:
+                raise RuntimeError(f"exit code {code}")
+            return convert(f"{OUT}.{k}.log", f"{OUT}.{k}.out")
+        except (OSError, RuntimeError) as ex:
+            tail = open(f"{OUT}.{k}.out", errors="replace").read()[-3000:]
+            attempts.append(f"part {k} attempt {attempt}: {ex}")
+            print(attempts[-1], "\n", tail, flush=True)
+            if attempt < 3:
+                code = start(k).wait()
+    sys.exit(f"part {k} failed 3 times")
+
+
+procs = [start(k) for k in range(PARTS)]
 codes = [p.wait() for p in procs]
 games = []
 for k in range(PARTS):
-    games += convert(f"{OUT}.{k}.log", f"{OUT}.{k}.out")
+    games += finish(k, codes[k])
 n = len([f for f in os.listdir(DECKS) if f.endswith(".dck")])
 expected = PARTS * LIMIT if LIMIT else n * (n - 1) // 2
-if any(codes) or len(games) != expected:
-    sys.exit(f"exit codes {codes}, games {len(games)} / {expected}")
+if len(games) != expected:
+    sys.exit(f"games {len(games)} / {expected}")
 json.dump(games, open(OUT, "w"))
 text = "".join(open(f"{OUT}.{k}.out", errors="replace").read() for k in range(PARTS))
-info = {"games": len(games), "seconds": round(time.time() - t0), "no_winner": sum(g["winner"] is None for g in games),
+info = {"games": len(games), "seconds": round(time.time() - t0), "retries": attempts, "no_winner": sum(g["winner"] is None for g in games),
         "timeouts": sum(g["timeouts"] for g in games), "exceptions": text.count("Exception"),
         "skipped_abilities": text.count("AI could not evaluate"),
         "mc": [x for x in text.split("\n") if x.startswith("FLATMC-STATS")]}
