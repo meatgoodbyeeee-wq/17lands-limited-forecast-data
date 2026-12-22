@@ -1,0 +1,97 @@
+name: Forge self-play (forge-mc)
+on:
+  push:
+    branches: [research/forge-mc]
+    paths: [research/forge_mc/run.request]
+permissions:
+  contents: write
+concurrency:
+  group: forge-mc
+  cancel-in-progress: false
+env:
+  FORGE_SHA: 2b3fcec8d43df7801918f378d1e484f90dc98e87
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      limit: ${{ steps.req.outputs.limit }}
+      jobs: ${{ steps.req.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: req
+        run: |
+          echo "limit=$(sed -n 's/^limit=//p' research/forge_mc/run.request)" >> "$GITHUB_OUTPUT"
+          echo "jobs=$(sed -n 's/^jobs=//p' research/forge_mc/run.request)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: meatgoodbyeeee-wq/forge
+          ref: ${{ env.FORGE_SHA }}
+          path: forge
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: mvn -B -q -pl forge-gui-desktop -am install -DskipTests -Dcheckstyle.skip
+        working-directory: forge
+      - run: |
+          mkdir pkg && cp forge/forge-gui-desktop/target/*-jar-with-dependencies.jar pkg/forge.jar
+          tar cf pkg/res.tar -C forge forge-gui/res
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge
+          path: pkg
+          retention-days: 3
+  play:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [MCBroad, NoMC]
+        job: ${{ fromJSON(needs.build.outputs.jobs) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge
+          path: pkg
+      - run: |
+          nproc; free -g | head -2
+          mkdir f && tar xf pkg/res.tar -C f
+          python3 -I research/forge_mc/run_part.py f pkg/forge.jar research/forge_debias/decks/ECL/job${{ matrix.job }} out/job${{ matrix.job }}.json ${{ matrix.arm }} ${{ matrix.arm == 'NoMC' && 'off' || 'on' }} $((1000 + ${{ matrix.job }})) "${{ needs.build.outputs.limit }}" || { tail -30 out/*.out; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-${{ matrix.arm }}-${{ matrix.job }}
+          path: |
+            out/*.json
+            out/*.info
+          retention-days: 30
+  collect:
+    needs: [build, play]
+    if: ${{ always() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/forge-mc
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: play-*
+          path: dl
+      - run: |
+          root=research/forge_mc/${{ needs.build.outputs.limit != '' && 'smoke' || 'games' }}
+          for d in dl/play-*; do n=${d#dl/play-}; mkdir -p "$root/${n%-*}/ECL"; cp "$d"/* "$root/${n%-*}/ECL/"; done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/forge_mc
+          git diff --cached --quiet && exit 0
+          git commit -m "forge-mc: self-play results ($root)"
+          git pull --rebase origin research/forge-mc
+          git push origin HEAD:research/forge-mc
