@@ -1,15 +1,26 @@
 {
  "schema": 1,
  "set": "TRK",
- "dataset_url": "https://17lands-public.s3.amazonaws.com/analysis_data/game_data/game_data_public.TRK.PremierDraft.csv.gz",
- "checked_at": "2026-12-22T05:56:56+00:00",
- "status": "check_failed",
- "first_available_at": null,
- "target": {
-  "http_status": 403
+ "dataset_urls": [
+  "https://data.17landscapes.com/analysis_data/game_data/game_data_public.TRK.PremierDraftCombined.csv.gz"
+ ],
+ "checked_at": "2026-12-22T06:00:24+00:00",
+ "status": "available",
+ "first_available_at": "2026-12-22T06:00:24+00:00",
+ "files": {
+  "PremierDraft": {
+   "http_status": 404
+  },
+  "PremierDraftCombined": {
+   "http_status": 200,
+   "last_modified": "Tue, 08 Dec 2026 12:44:09 GMT",
+   "bytes": "17270976"
+  }
  },
  "control": {
   "set": "HOB",
-  "http_status": 403
+  "http_status": 200,
+  "last_modified": "Sun, 22 Nov 2026 18:52:21 GMT",
+  "bytes": "22072331"
  }
 }
