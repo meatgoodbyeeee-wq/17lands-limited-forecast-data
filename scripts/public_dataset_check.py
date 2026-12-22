@@ -8,7 +8,7 @@ has changed, and "not found" for TRK says nothing about whether the data is out.
 
 Status in live/<code>-public-game-status.json:
   available     the file exists (first_available_at is kept; no more requests after that)
-  unavailable   TRK is not there (403/404) while the control set is
+  unavailable   no TRK file is there (403/404) while the control set is
   check_failed  the control set could not be reached either, or another error: not evidence that TRK is missing
 """
 import json, os, sys, urllib.error, urllib.request
@@ -17,12 +17,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE, CONTROL = 'TRK', 'HOB'
-URL = 'https://17lands-public.s3.amazonaws.com/analysis_data/game_data/game_data_public.{}.PremierDraft.csv.gz'
+# Address and file names as linked on https://www.17lands.com/public_datasets (2026-12-22). TRK has no plain PremierDraft
+# file there, only PremierDraftCombined; what is combined must be looked at (column event_type) before scoring.
+URL = 'https://data.17landscapes.com/analysis_data/game_data/game_data_public.{}.{}.csv.gz'
+FORMATS = ('PremierDraft', 'PremierDraftCombined')
 
 
-def head(code, opener):
+def head(code, fmt, opener):
     try:
-        with opener(urllib.request.Request(URL.format(code), method='HEAD', headers={'User-Agent': 'Sakiyomi/1.0'}), timeout=60) as r:
+        with opener(urllib.request.Request(URL.format(code, fmt), method='HEAD', headers={'User-Agent': 'Sakiyomi/1.0'}), timeout=60) as r:
             return {'http_status': 200, 'last_modified': r.headers.get('Last-Modified'), 'bytes': r.headers.get('Content-Length')}
     except urllib.error.HTTPError as e:
         return {'http_status': e.code}
@@ -34,11 +37,13 @@ def check(previous, now, opener=urllib.request.urlopen):
     if previous.get('status') == 'available':
         return previous
     stamp = now.isoformat(timespec='seconds')
-    target, control = head(CODE, opener), head(CONTROL, opener)
-    ok = target['http_status'] == 200
-    status = 'available' if ok else 'unavailable' if target['http_status'] in (403, 404) and control['http_status'] == 200 else 'check_failed'
-    return {'schema': 1, 'set': CODE, 'dataset_url': URL.format(CODE), 'checked_at': stamp, 'status': status,
-            'first_available_at': stamp if ok else None, 'target': target, 'control': {'set': CONTROL, **control}}
+    files = {f: head(CODE, f, opener) for f in FORMATS}
+    control = head(CONTROL, 'PremierDraft', opener)
+    found = [f for f in FORMATS if files[f]['http_status'] == 200]
+    missing = all(v['http_status'] in (403, 404) for v in files.values())
+    status = 'available' if found else 'unavailable' if missing and control['http_status'] == 200 else 'check_failed'
+    return {'schema': 1, 'set': CODE, 'dataset_urls': [URL.format(CODE, f) for f in found], 'checked_at': stamp, 'status': status,
+            'first_available_at': stamp if found else None, 'files': files, 'control': {'set': CONTROL, **control}}
 
 
 if __name__ == '__main__':
