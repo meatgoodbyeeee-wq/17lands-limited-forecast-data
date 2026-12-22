@@ -9,7 +9,9 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
-URL = 'https://17lands-public.s3.amazonaws.com/analysis_data/game_data/game_data_public.FRA.PremierDraft.csv.gz'
+# 17Lands moved its public files from 17lands-public.s3.amazonaws.com to this host (the old address answers 403 since
+# 2026-11-24; new address taken from the links on https://www.17lands.com/public_datasets, 2026-12-22).
+URL = 'https://data.17landscapes.com/analysis_data/game_data/game_data_public.FRA.PremierDraft.csv.gz'
 START, END = '2026-09-29', '2026-10-27'
 OUTPUT = Path('live/fra-public-game.json')
 

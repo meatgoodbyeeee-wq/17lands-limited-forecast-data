@@ -1,9 +1,11 @@
-name: TRK public dataset check (daily)
-# Looks once a day whether 17Lands has published the TRK game data (HEAD requests only, see scripts/public_dataset_check.py).
-# It never downloads or scores anything. Once the file is there it makes no more requests and no more commits.
+name: Public dataset check
+# Has 17Lands published the game data of the set that waits for scoring? HEAD requests only, see
+# scripts/public_dataset_check.py; it never downloads or scores anything.
+# TRK was found on 2026-12-22 (17Lands updated it on 2026-12-08), so the daily run is off. For the next set, change CODE in
+# the script and put the schedule back:
+#   schedule:
+#     - cron: '47 3 * * *' # 12:47 JST (GitHub often starts this hours late; that does not matter here)
 on:
-  schedule:
-    - cron: '47 3 * * *' # 12:47 JST (GitHub often starts this hours late; that does not matter here)
   workflow_dispatch:
   push:
     paths:
@@ -31,11 +33,11 @@ jobs:
       - run: python scripts/public_dataset_check.py
       - name: Save the status
         run: |
-          git add live/trk-public-game-status.json
+          git add live/*-public-game-status.json
           if git diff --cached --quiet; then echo 'nothing to save'; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update TRK public dataset status'
+          git commit -m 'Update public dataset status'
           for i in 1 2 3 4; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             git rebase --abort 2>/dev/null || true

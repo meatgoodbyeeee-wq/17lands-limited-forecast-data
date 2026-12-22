@@ -9,8 +9,10 @@ Rules (user decision 2026-11-11):
 - At most 4 HTTP requests per attempt: the filters list (to confirm the 17Lands set code), the card data for the window,
   only if the window query returns no games at all the same card data with time_period=ALL_TIME, and the two-color
   win rates (Color Ratings, splashes not combined; user request 2026-11-24: same as Reality Fracture's pair win rates).
-- Color Ratings follow the Reality Fracture rules: window from the Arena release, capped at 28 days (ARENA_RELEASE + 27);
-  once the full window is saved, no more Color Ratings requests. At most one Color Ratings request per cycle
+- Card Data and Color Ratings both cover the forecast's target window, as for Reality Fracture: from the Arena release,
+  capped at 28 days (2026-11-10..2026-12-07; user decision 2026-12-22 for Card Data). A file is final only when it was
+  fetched after the last day had ended plus one day for 17Lands to update (SETTLE_DAYS); once both are final, nothing is
+  requested or written any more. At most one Color Ratings request per cycle
   (state: color_ratings_called); a cycle whose card data was already fetched still gets its one Color Ratings request.
 - The result is for comparison with the forecast (shown in separate columns). Nothing here touches forecasts.
 
@@ -32,7 +34,29 @@ KEEP = ('name', 'color', 'rarity', 'seen_count', 'avg_seen', 'pick_count', 'avg_
         'ever_drawn_game_count', 'ever_drawn_win_rate', 'never_drawn_game_count', 'never_drawn_win_rate',
         'drawn_improvement_win_rate', 'pool_count', 'play_rate')
 COLOR_KEEP = ('is_summary', 'color_name', 'short_name', 'wins', 'games')
-COLOR_DAYS = 28  # same window length as Reality Fracture's Color Ratings
+WINDOW_DAYS = 28  # the forecast's target window (same as Reality Fracture)
+SETTLE_DAYS = 1  # days after the window's last day before a file counts as final
+
+
+def last_day(start):
+    return (datetime.fromisoformat(start) + timedelta(days=WINDOW_DAYS - 1)).date()
+
+
+def is_final(day, start):
+    """True when a request made on this UTC day sees the complete window."""
+    return day > last_day(start) + timedelta(days=SETTLE_DAYS)
+
+
+def saved_final(path):
+    """True when the saved file covers the complete window. Judged from its dates, not from its own 'final' flag:
+    the color file of 2026-12-07 was marked final while that day was still running."""
+    if not path.exists():
+        return False
+    d = json.loads(path.read_text())
+    if not d.get('window_start') or not d.get('window_end') or not d.get('fetched_at'):
+        return False
+    return d['window_end'] == last_day(d['window_start']).isoformat() and \
+        is_final(datetime.fromisoformat(d['fetched_at'].replace('Z', '+00:00')).astimezone(timezone.utc).date(), d['window_start'])
 
 
 def now():
@@ -72,11 +96,10 @@ def games_of(rows):
 
 def color_ratings(t, jst, state, code, start):
     """One Color Ratings request (two colors, splashes not combined) for the 28-day window. Records what happened in state."""
-    prev = json.loads(COLOR_OUT.read_text()) if COLOR_OUT.exists() else None
-    if prev and prev.get('final'):
+    if saved_final(COLOR_OUT):
         state['color_ratings_result'] = 'full 28-day window already saved; no request'
         return
-    last = (datetime.fromisoformat(start) + timedelta(days=COLOR_DAYS - 1)).date().isoformat()
+    last = last_day(start).isoformat()
     end = min(t.date().isoformat(), last)
     q = {'expansion': code, 'event_type': 'PremierDraft', 'start_date': start, 'end_date': end, 'combine_splash': 'false'}
     url = 'https://www.17lands.com/color_ratings/data?' + urllib.parse.urlencode(q)
@@ -97,7 +120,7 @@ def color_ratings(t, jst, state, code, start):
         return
     doc = {'schema': 1, 'source': '17Lands', 'source_type': 'Color Ratings', 'attribution': '17Lands (17lands.com) Color Ratings',
            'expansion': code, 'format': 'PremierDraft', 'user_group': 'all', 'splash': False,
-           'window_start': start, 'window_end': end, 'final': end == last, 'source_url': url,
+           'window_start': start, 'window_end': end, 'final': is_final(t.date(), start), 'source_url': url,
            'fetched_at': t.isoformat(timespec='seconds'), 'fetched_date_jst': jst, 'rows': kept}
     COLOR_OUT.parent.mkdir(exist_ok=True)
     COLOR_OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=0) + '\n')
@@ -108,6 +131,9 @@ def main():
     t = now()
     jst = (t + timedelta(hours=9)).date().isoformat()
     cycle = (t + timedelta(hours=9) - timedelta(hours=14)).date().isoformat()  # the cycle that began at 14:00 JST on this date
+    if saved_final(OUT) and saved_final(COLOR_OUT):
+        print('no request: the full 28-day window is already saved (Card Data and Color Ratings)')
+        return 0
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     if state.get('last_attempt_cycle') == cycle and state.get('card_data_called'):
         if state.get('color_ratings_called'):
@@ -141,14 +167,21 @@ def main():
             state['filters_error'] = repr(e)[:300]
             start = ARENA_RELEASE
         start = str(start)[:10]
-        end = t.date().isoformat()  # 17Lands dates are UTC; today's partial day is included
+        if saved_final(OUT):
+            state['result'] = 'full 28-day window already saved; no card-data request'
+            print(state['result'])
+            color_ratings(t, jst, state, code, start)
+            print('color ratings:', state.get('color_ratings_result'))
+            return 0
+        # 17Lands dates are UTC; today's partial day is included, days after the 28-day window are not
+        end = min(t.date(), last_day(start)).isoformat()
         q = {'expansion': code, 'event_type': 'PremierDraft', 'start_date': start, 'end_date': end}
         url = 'https://www.17lands.com/api/card_data?' + urllib.parse.urlencode(q)
         state['card_data_called'] = True
         raw = get(url, 'card_data.json'); state['requests'].append('card_data_window')
         rows = as_rows(raw); games = games_of(rows); period = 'window'
         state['window_answer'] = {'rows': len(rows), 'games_sum': games} if rows is not None else shape(raw)
-        if games == 0:
+        if games == 0 and t.date() <= last_day(start):  # ALL_TIME would reach past the window later on
             url = 'https://www.17lands.com/api/card_data?' + urllib.parse.urlencode({'expansion': code, 'event_type': 'PremierDraft', 'time_period': 'ALL_TIME'})
             raw = get(url, 'card_data.json'); state['requests'].append('card_data_all_time')
             rows = as_rows(raw); games = games_of(rows); period = 'all_time'
@@ -162,6 +195,7 @@ def main():
         doc = {'schema': 1, 'source': '17Lands', 'source_type': 'Card Data', 'attribution': '17Lands (17lands.com) Card Data',
                'expansion': code, 'format': 'PremierDraft', 'user_group': 'all', 'period': period,
                'window_start': start if period == 'window' else None, 'window_end': end if period == 'window' else None,
+               'final': period == 'window' and is_final(t.date(), start),
                'source_url': url, 'fetched_at': t.isoformat(timespec='seconds'), 'fetched_date_jst': jst,
                'cards_with_games': sum(1 for r in rows if (r.get('ever_drawn_game_count') or 0) > 0), 'cards': cards}
         OUT.parent.mkdir(exist_ok=True)
