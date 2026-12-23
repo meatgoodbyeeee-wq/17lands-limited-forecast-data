@@ -9,7 +9,7 @@ concurrency:
   group: forge-max
   cancel-in-progress: false
 env:
-  FORGE_SHA: 2fbbc01890dfee54a9d3460bac63aa835139aaa9
+  FORGE_SHA: 50a927c4f0aca8a09e6d7c15eeb6c412a89979b7
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -109,10 +109,12 @@ jobs:
       - run: |
           root=research/forge_max/${{ needs.build.outputs.mode }}${{ needs.build.outputs.limit != '' && '-smoke' || '' }}
           [ "$root" = research/forge_max/pairs ] && root=research/forge_max/games
+          out=$(sed -n 's/^out=//p' research/forge_max/run.request)
+          [ -n "$out" ] && root=research/$out
           for d in dl/play-*; do IFS=- read -r _ arm set job <<< "$(basename "$d")"; mkdir -p "$root/$arm/$set"; cp "$d"/* "$root/$arm/$set/"; done
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add research/forge_max
+          git add research
           git diff --cached --quiet && exit 0
           git commit -m "forge-max: self-play results ($root)"
           git pull --rebase origin research/forge-block
