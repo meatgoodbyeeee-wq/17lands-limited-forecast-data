@@ -1,0 +1,206 @@
+{
+ "nov": {
+  "meta": {
+   "games": 6240,
+   "no_winner": 0,
+   "ai_timeouts": 9,
+   "scored_cards": 221,
+   "zeroed_cards": 30,
+   "reliability": 0.797996446483284,
+   "cards_with_n150": 221
+  },
+  "mae_p": 2.3777928727648687,
+  "e": {
+   "spearman_vs_miss": 0.09791666500665103,
+   "p_one_sided": 0.07340805405967718,
+   "mae_p_plus_0.10": 2.362907601659355,
+   "coef_fit": 0.08327600686129603
+  },
+  "e_ct": {
+   "spearman_vs_miss": 0.026246025346188945,
+   "p_one_sided": 0.3489971244514219,
+   "mae_p_plus_0.10": 2.4013832429910464,
+   "coef_fit": 0.05250485476437263
+  },
+  "iwd": {
+   "spearman_vs_miss": 0.059753176459329725,
+   "p_one_sided": 0.18833524864948917,
+   "mae_p_plus_0.10": 2.3729751663363867,
+   "coef_fit": 0.053021475647101066
+  },
+  "creature_minus_spell": {
+   "e_raw": 4.6662615589377054,
+   "a": 1.8535151822506308,
+   "n_creature": 139,
+   "n_spell": 54
+  },
+  "keep_rate": {
+   "creature": 0.1330894203140469,
+   "instant_sorcery": 0.24205539748417504,
+   "other": 0.15619962155828251
+  }
+ },
+ "NoMC": {
+  "meta": {
+   "games": 6240,
+   "no_winner": 0,
+   "ai_timeouts": 21,
+   "scored_cards": 218,
+   "zeroed_cards": 29,
+   "reliability": 0.8114870007815034,
+   "cards_with_n150": 218
+  },
+  "mae_p": 2.39471151331551,
+  "e": {
+   "spearman_vs_miss": 0.1765350889551339,
+   "p_one_sided": 0.004499774195092651,
+   "mae_p_plus_0.10": 2.3582320396007175,
+   "coef_fit": 0.12291040153070351
+  },
+  "e_ct": {
+   "spearman_vs_miss": 0.09071991784041449,
+   "p_one_sided": 0.0910173613858201,
+   "mae_p_plus_0.10": 2.3990782911702273,
+   "coef_fit": 0.10029713416154278
+  },
+  "iwd": {
+   "spearman_vs_miss": 0.179497978677732,
+   "p_one_sided": 0.0039462886585659145,
+   "mae_p_plus_0.10": 2.344044759567059,
+   "coef_fit": 0.10727451843833437
+  },
+  "creature_minus_spell": {
+   "e_raw": 5.473162640563672,
+   "a": 1.8350807732009675,
+   "n_creature": 136,
+   "n_spell": 54
+  },
+  "keep_rate": {
+   "creature": 0.13020486397308914,
+   "instant_sorcery": 0.24512528731813188,
+   "other": 0.15705223674959953
+  }
+ },
+ "MCBroad": {
+  "meta": {
+   "games": 6240,
+   "no_winner": 0,
+   "ai_timeouts": 53,
+   "scored_cards": 217,
+   "zeroed_cards": 29,
+   "reliability": 0.7918508640601669,
+   "cards_with_n150": 217
+  },
+  "mae_p": 2.3859911263621316,
+  "e": {
+   "spearman_vs_miss": 0.16292384303351273,
+   "p_one_sided": 0.008147751470162092,
+   "mae_p_plus_0.10": 2.3621647288790597,
+   "coef_fit": 0.11984475724927487
+  },
+  "e_ct": {
+   "spearman_vs_miss": 0.07925881558407984,
+   "p_one_sided": 0.12248743396219834,
+   "mae_p_plus_0.10": 2.3886419196762336,
+   "coef_fit": 0.10630472159734154
+  },
+  "iwd": {
+   "spearman_vs_miss": 0.17184750971705554,
+   "p_one_sided": 0.005610449923561489,
+   "mae_p_plus_0.10": 2.3526294096466605,
+   "coef_fit": 0.10089589908741126
+  },
+  "creature_minus_spell": {
+   "e_raw": 5.062661506977207,
+   "a": 1.79445192958076,
+   "n_creature": 135,
+   "n_spell": 54
+  },
+  "keep_rate": {
+   "creature": 0.08796861408496318,
+   "instant_sorcery": 0.22534767212439924,
+   "other": 0.10372083890478546
+  }
+ },
+ "MCMaxBlock": {
+  "meta": {
+   "games": 6240,
+   "no_winner": 0,
+   "ai_timeouts": 67,
+   "scored_cards": 220,
+   "zeroed_cards": 29,
+   "reliability": 0.8200410854787783,
+   "cards_with_n150": 220
+  },
+  "mae_p": 2.3714785935375216,
+  "e": {
+   "spearman_vs_miss": 0.19932439989018275,
+   "p_one_sided": 0.001491562138828529,
+   "mae_p_plus_0.10": 2.3169883114252117,
+   "coef_fit": 0.1428130252240959
+  },
+  "e_ct": {
+   "spearman_vs_miss": 0.09275872042294529,
+   "p_one_sided": 0.08519465622987132,
+   "mae_p_plus_0.10": 2.3537549078378963,
+   "coef_fit": 0.1244311959499486
+  },
+  "iwd": {
+   "spearman_vs_miss": 0.21172303176380192,
+   "p_one_sided": 0.0007933171702957734,
+   "mae_p_plus_0.10": 2.309658842168083,
+   "coef_fit": 0.14221078109928392
+  },
+  "creature_minus_spell": {
+   "e_raw": 5.035780295900246,
+   "a": 1.8181954934112379,
+   "n_creature": 138,
+   "n_spell": 54
+  },
+  "keep_rate": {
+   "creature": 0.07688403978677202,
+   "instant_sorcery": 0.21265370557516033,
+   "other": 0.09657051893658983
+  }
+ },
+ "NoMC->MCBroad": {
+  "gap": {
+   "change_pp": -0.34167819126224225,
+   "se": 0.499334002284934,
+   "cards": 217
+  },
+  "corr_e_raw": 0.8486761636004138
+ },
+ "nov->NoMC": {
+  "gap": {
+   "change_pp": 0.5068390631852299,
+   "se": 0.49229046329298387,
+   "cards": 217
+  },
+  "corr_e_raw": 0.7845185260927828
+ },
+ "nov->MCBroad": {
+  "gap": {
+   "change_pp": 0.10227965902447779,
+   "se": 0.5622204154940891,
+   "cards": 216
+  },
+  "corr_e_raw": 0.7442735903079857
+ },
+ "NoMC->MCMaxBlock": {
+  "gap": {
+   "change_pp": -0.34455027283392453,
+   "se": 0.46517127047410145,
+   "cards": 217
+  },
+  "corr_e_raw": 0.8624502230778153
+ },
+ "MCBroad->MCMaxBlock": {
+  "gap": {
+   "change_pp": -0.0028720815716822903,
+   "se": 0.3779993217058094,
+   "cards": 217
+  },
+  "corr_e_raw": 0.8781869124837187
+ }
+}
