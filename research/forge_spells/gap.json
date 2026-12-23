@@ -1,0 +1,269 @@
+{
+ "ECL": {
+  "before": {
+   "games": 6240,
+   "cards": 218,
+   "ai_timeouts": 21,
+   "creature_minus_spell": {
+    "e_raw": 5.473162640563672,
+    "a": 1.8350807732009675,
+    "n_creature": 136,
+    "n_spell": 54
+   },
+   "keep_rate": {
+    "creature": 0.13020486397308914,
+    "instant_sorcery": 0.24512528731813188,
+    "other": 0.15705223674959953
+   }
+  },
+  "after": {
+   "games": 6240,
+   "cards": 218,
+   "ai_timeouts": 19,
+   "creature_minus_spell": {
+    "e_raw": 4.960568806157269,
+    "a": 1.8350807732009675,
+    "n_creature": 136,
+    "n_spell": 54
+   },
+   "keep_rate": {
+    "creature": 0.13324578823046287,
+    "instant_sorcery": 0.20113623454591623,
+    "other": 0.1607676865635555
+   }
+  },
+  "same_cards": 218,
+  "gap": {
+   "change": -0.5125938344064082,
+   "se": 0.41241297721574904,
+   "ci95": [
+    -1.3489918525854252,
+    0.25491044859534495
+   ]
+  },
+  "fixed_cards": {
+   "glenelendrasanswer": [
+    40.8,
+    50.0,
+    0.91,
+    0.51
+   ],
+   "mirrorform": [
+    43.3,
+    50.8,
+    0.87,
+    0.37
+   ],
+   "runawaytogether": [
+    42.0,
+    43.0,
+    0.93,
+    0.4
+   ],
+   "soulimmolation": [
+    39.9,
+    51.7,
+    0.86,
+    0.23
+   ],
+   "winnowing": [
+    42.9,
+    51.7,
+    0.85,
+    0.36
+   ]
+  }
+ },
+ "EOE": {
+  "before": {
+   "games": 6240,
+   "cards": 233,
+   "ai_timeouts": 20,
+   "creature_minus_spell": {
+    "e_raw": 3.6954540192906933,
+    "a": 1.26090189868764,
+    "n_creature": 129,
+    "n_spell": 49
+   },
+   "keep_rate": {
+    "creature": 0.14964045088459973,
+    "instant_sorcery": 0.30847572906581433,
+    "other": 0.19648529104265294
+   }
+  },
+  "after": {
+   "games": 6240,
+   "cards": 233,
+   "ai_timeouts": 27,
+   "creature_minus_spell": {
+    "e_raw": 3.520364587136683,
+    "a": 1.26090189868764,
+    "n_creature": 129,
+    "n_spell": 49
+   },
+   "keep_rate": {
+    "creature": 0.15150256428467865,
+    "instant_sorcery": 0.27073625279946223,
+    "other": 0.19817192145643223
+   }
+  },
+  "same_cards": 233,
+  "gap": {
+   "change": -0.17508943215400516,
+   "se": 0.3194867277235656,
+   "ci95": [
+    -0.8569643288561006,
+    0.3881066817885141
+   ]
+  },
+  "fixed_cards": {
+   "closeencounter": [
+    43.4,
+    51.0,
+    0.92,
+    0.18
+   ],
+   "depressurize": [
+    42.9,
+    53.4,
+    0.92,
+    0.09
+   ],
+   "pullthroughtheweft": [
+    48.7,
+    49.6,
+    0.75,
+    0.44
+   ]
+  }
+ },
+ "TLA": {
+  "before": {
+   "games": 6240,
+   "cards": 223,
+   "ai_timeouts": 27,
+   "creature_minus_spell": {
+    "e_raw": 3.4222201048022924,
+    "a": 1.3324813594860823,
+    "n_creature": 125,
+    "n_spell": 61
+   },
+   "keep_rate": {
+    "creature": 0.1528254295670453,
+    "instant_sorcery": 0.2951787932346264,
+    "other": 0.16389130882920228
+   }
+  },
+  "after": {
+   "games": 6240,
+   "cards": 224,
+   "ai_timeouts": 22,
+   "creature_minus_spell": {
+    "e_raw": 3.0582152397962474,
+    "a": 1.3012454378516904,
+    "n_creature": 126,
+    "n_spell": 61
+   },
+   "keep_rate": {
+    "creature": 0.15521618405780063,
+    "instant_sorcery": 0.22912662385131388,
+    "other": 0.16633548529460374
+   }
+  },
+  "same_cards": 223,
+  "gap": {
+   "change": -0.40882784327753424,
+   "se": 0.39980635959213107,
+   "ci95": [
+    -1.2387809821754319,
+    0.32638922201445536
+   ]
+  },
+  "fixed_cards": {
+   "crashingwave": [
+    42.3,
+    48.6,
+    0.94,
+    0.14
+   ],
+   "dayofblacksun": [
+    44.2,
+    59.0,
+    0.94,
+    0.35
+   ],
+   "destinedconfrontation": [
+    44.4,
+    51.7,
+    0.91,
+    0.45
+   ],
+   "entertheavatarstate": [
+    43.4,
+    49.6,
+    0.92,
+    0.16
+   ],
+   "fatalfissure": [
+    44.2,
+    45.9,
+    0.92,
+    0.29
+   ],
+   "howtostartariot": [
+    47.6,
+    47.9,
+    0.94,
+    0.55
+   ],
+   "redirectlightning": [
+    44.1,
+    46.6,
+    0.96,
+    0.65
+   ],
+   "sokkashaiku": [
+    45.1,
+    48.0,
+    0.91,
+    0.63
+   ]
+  }
+ },
+ "PRIMARY gap, mean of 3 sets": {
+  "change": -0.36550370327931586,
+  "se": 0.21923257360016307,
+  "ci95": [
+   -0.8197479252186703,
+   0.05069451348516304
+  ]
+ },
+ "shrunk": false,
+ "reference: fixed cards e_raw": {
+  "n": 16,
+  "change": 6.19910079790715,
+  "se": 1.0529802617713522,
+  "ci95": [
+   4.153248216032049,
+   8.311718537667874
+  ]
+ },
+ "reference: other spells e_raw": {
+  "n": 148,
+  "change": -0.41369553995880426,
+  "se": 0.1131253554205654,
+  "ci95": [
+   -0.6341608071208268,
+   -0.18738373791580046
+  ]
+ },
+ "reference: MAE of p + 0.10 e_ct": {
+  "n": 674,
+  "change": -0.004429938071256756,
+  "se": 0.004009995212500844,
+  "ci95": [
+   -0.012274179959936316,
+   0.0035652491498817983
+  ]
+ }
+}
