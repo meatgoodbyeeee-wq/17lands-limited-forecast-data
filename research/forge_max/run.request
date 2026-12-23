@@ -1,5 +1,7 @@
 mode=pairs
 seconds=
-limit=
-jobs=[0,1,2,3,4,5,6,7]
+limit=2
+sets=["EOE","TLA"]
+arms=["MCMaxBlock","NoMC"]
+jobs=[0]
 try=1

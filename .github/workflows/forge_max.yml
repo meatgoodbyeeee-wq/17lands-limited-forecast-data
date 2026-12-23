@@ -19,12 +19,16 @@ jobs:
       jobs: ${{ steps.req.outputs.jobs }}
       mode: ${{ steps.req.outputs.mode }}
       seconds: ${{ steps.req.outputs.seconds }}
+      sets: ${{ steps.req.outputs.sets }}
+      arms: ${{ steps.req.outputs.arms }}
     steps:
       - uses: actions/checkout@v4
       - id: req
         run: |
           echo "limit=$(sed -n 's/^limit=//p' research/forge_max/run.request)" >> "$GITHUB_OUTPUT"
           echo "mode=$(sed -n 's/^mode=//p' research/forge_max/run.request)" >> "$GITHUB_OUTPUT"
+          echo "sets=$(sed -n 's/^sets=//p' research/forge_max/run.request)" >> "$GITHUB_OUTPUT"
+          echo "arms=$(sed -n 's/^arms=//p' research/forge_max/run.request)" >> "$GITHUB_OUTPUT"
           echo "seconds=$(sed -n 's/^seconds=//p' research/forge_max/run.request)" >> "$GITHUB_OUTPUT"
           echo "jobs=$(sed -n 's/^jobs=//p' research/forge_max/run.request)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
@@ -56,6 +60,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        set: ${{ fromJSON(needs.build.outputs.sets) }}
+        arm: ${{ fromJSON(needs.build.outputs.arms) }}
         job: ${{ fromJSON(needs.build.outputs.jobs) }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -72,15 +78,15 @@ jobs:
       - run: |
           nproc; free -g | head -2
           mkdir f && tar xf pkg/res.tar -C f
-          D=research/forge_debias/decks/ECL/job${{ matrix.job }}
+          D=research/forge_debias/decks/${{ matrix.set }}/job${{ matrix.job }}
           if [ "${{ needs.build.outputs.mode }}" = h2h ]; then
             python3 -I research/forge_max/h2h_part.py f pkg/forge.jar $D out ${{ matrix.job }} ${{ needs.build.outputs.seconds }} MCMaxBlock MCBroad
           else
-            python3 -I research/forge_mc/run_part.py f pkg/forge.jar $D out/job${{ matrix.job }}.json MCMaxBlock on $((1000 + ${{ matrix.job }})) "${{ needs.build.outputs.limit }}"
+            python3 -I research/forge_mc/run_part.py f pkg/forge.jar $D out/job${{ matrix.job }}.json ${{ matrix.arm }} ${{ matrix.arm == 'NoMC' && 'off' || 'on' }} $((1000 + ${{ matrix.job }})) "${{ needs.build.outputs.limit }}"
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: play-${{ matrix.job }}
+          name: play-${{ matrix.arm }}-${{ matrix.set }}-${{ matrix.job }}
           path: |
             out/*.out
             !out/*.json.*
@@ -102,8 +108,8 @@ jobs:
           path: dl
       - run: |
           root=research/forge_max/${{ needs.build.outputs.mode }}${{ needs.build.outputs.limit != '' && '-smoke' || '' }}
-          mkdir -p "$root"
-          for d in dl/play-*; do cp "$d"/* "$root/"; done
+          [ "$root" = research/forge_max/pairs ] && root=research/forge_max/games
+          for d in dl/play-*; do IFS=- read -r _ arm set job <<< "$(basename "$d")"; mkdir -p "$root/$arm/$set"; cp "$d"/* "$root/$arm/$set/"; done
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add research/forge_max
