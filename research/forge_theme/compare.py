@@ -14,6 +14,16 @@ COND = {"random/off": ("forge_spells/games/NoMC/{}", "forge_debias/decks/{}"),
         "theme/guard": ("forge_theme/games/theme/NoMCGuard/{}", "forge_theme/decks/{}")}
 SETS = ["ECL", "EOE", "TLA"]
 WATCH = {score.norm(n) for n in ("Aang's Iceberg", "Gristle Glutton", "Champion of the Weird", "Yue, the Moon Spirit", "Dawnhand Dissident")}
+load = score.games
+
+
+def games(code):
+    """デッキの置き場所にあるデッキどうしの試合だけを使う(PLAN.md の「対戦のあと、採点の前の変更」)。"""
+    names = set(score.deck_contents(code))
+    return [g for g in load(code) if set(g["draws"]) <= names]
+
+
+score.games = games
 rng = np.random.default_rng(1)
 res, X = {"sets": {}, "watch": {}}, {}
 for s in SETS:
