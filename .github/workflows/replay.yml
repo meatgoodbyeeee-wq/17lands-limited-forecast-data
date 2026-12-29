@@ -1,0 +1,39 @@
+name: 17Lands replay aggregates
+on:
+  push:
+    branches: [research/forge-block]
+    paths: [research/replay/run.request]
+permissions:
+  contents: write
+concurrency:
+  group: replay
+  cancel-in-progress: false
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/forge-block
+      - run: |
+          set -euo pipefail
+          req() { sed -n "s/^$1=//p" research/replay/run.request; }
+          pip -q install numpy pandas scikit-learn
+          B=https://17lands-public.s3.amazonaws.com/analysis_data
+          UA="LimitedForecastResearch/1.0"
+          mkdir -p raw
+          # 拒否されたらここで止まる(-f)。元データは runner の中だけ
+          curl -fsS --max-time 3000 -A "$UA" -o raw/replay.csv.gz "$B/replay_data/replay_data_public.$(req set).PremierDraft.csv.gz"
+          ls -la raw
+          curl -fsS --max-time 300 -A "$UA" -o raw/cards.csv "$B/cards/cards.csv" || echo "no cards.csv"
+          curl -fsS --max-time 300 -A "$UA" -o raw/abilities.csv "$B/cards/abilities.csv" || echo "no abilities.csv"
+          python3 "research/replay/$(req script)" raw/replay.csv.gz "research/replay/$(req out)"
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/replay
+          git diff --cached --quiet && exit 0
+          git commit -m "replay: aggregates"
+          git pull --rebase origin research/forge-block
+          git push origin HEAD:research/forge-block
