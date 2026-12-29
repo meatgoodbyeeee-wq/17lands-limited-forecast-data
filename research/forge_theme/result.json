@@ -1,0 +1,230 @@
+{
+ "sets": {
+  "ECL random/off": {
+   "cards": 218,
+   "corr": 0.5029798617017316,
+   "gap": 4.960568806157269,
+   "gap_actual": 1.8350807732009675,
+   "reliability": 0.7819149894940511,
+   "ai_timeouts": 19
+  },
+  "ECL random/guard": {
+   "cards": 219,
+   "corr": 0.4985168212564683,
+   "gap": 4.82493913598185,
+   "gap_actual": 1.843185878094023,
+   "reliability": 0.7791290920105054,
+   "ai_timeouts": 9
+  },
+  "ECL theme/off": {
+   "cards": 226,
+   "corr": 0.5491070357667697,
+   "gap": 5.310936279056982,
+   "gap_actual": 1.3795606085478511,
+   "reliability": 0.8325779214329344,
+   "ai_timeouts": 11
+  },
+  "ECL theme/guard": {
+   "cards": 225,
+   "corr": 0.5632559858039714,
+   "gap": 5.504417382187391,
+   "gap_actual": 1.3723381219859145,
+   "reliability": 0.8309931864235411,
+   "ai_timeouts": 19
+  },
+  "EOE random/off": {
+   "cards": 233,
+   "corr": 0.408621865005171,
+   "gap": 3.520364587136683,
+   "gap_actual": 1.26090189868764,
+   "reliability": 0.7443074601072915,
+   "ai_timeouts": 27
+  },
+  "EOE random/guard": {
+   "cards": 232,
+   "corr": 0.40062884113705116,
+   "gap": 3.4881888558550855,
+   "gap_actual": 1.2665100835961955,
+   "reliability": 0.7595537411637349,
+   "ai_timeouts": 24
+  },
+  "EOE theme/off": {
+   "cards": 233,
+   "corr": 0.3888580784191876,
+   "gap": 4.002911348345208,
+   "gap_actual": 1.2955765036773284,
+   "reliability": 0.8452333353222112,
+   "ai_timeouts": 20
+  },
+  "EOE theme/guard": {
+   "cards": 233,
+   "corr": 0.39227777267758707,
+   "gap": 4.081723899966498,
+   "gap_actual": 1.2955765036773284,
+   "reliability": 0.861442329877461,
+   "ai_timeouts": 25
+  },
+  "TLA random/off": {
+   "cards": 224,
+   "corr": 0.4794710585114339,
+   "gap": 3.0582152397962474,
+   "gap_actual": 1.3012454378516904,
+   "reliability": 0.7558443250581383,
+   "ai_timeouts": 22
+  },
+  "TLA random/guard": {
+   "cards": 224,
+   "corr": 0.4912480859679927,
+   "gap": 3.412664574258919,
+   "gap_actual": 1.3012454378516904,
+   "reliability": 0.7570419404122469,
+   "ai_timeouts": 22
+  },
+  "TLA theme/off": {
+   "cards": 227,
+   "corr": 0.4095411728339943,
+   "gap": 4.820169349785871,
+   "gap_actual": 1.1797016154910045,
+   "reliability": 0.8825657063125218,
+   "ai_timeouts": 45
+  },
+  "TLA theme/guard": {
+   "cards": 228,
+   "corr": 0.42211966687467617,
+   "gap": 5.021128431614727,
+   "gap_actual": 1.168721326991125,
+   "reliability": 0.8794179001419895,
+   "ai_timeouts": 39
+  }
+ },
+ "watch": {
+  "championoftheweird": {
+   "actual": 4.9,
+   "random/off": -4.8,
+   "random/guard": -1.9,
+   "theme/off": -0.7,
+   "theme/guard": -0.2
+  },
+  "dawnhanddissident": {
+   "actual": 3.8,
+   "random/off": -8.5,
+   "random/guard": -6.0,
+   "theme/off": -7.4,
+   "theme/guard": -3.2
+  },
+  "gristleglutton": {
+   "actual": -1.6,
+   "random/off": -14.6,
+   "random/guard": -7.9,
+   "theme/off": -8.5,
+   "theme/guard": -5.8
+  },
+  "aangsiceberg": {
+   "actual": 1.6,
+   "random/off": -14.6,
+   "random/guard": -6.7,
+   "theme/off": -19.1,
+   "theme/guard": -9.6
+  },
+  "yuethemoonspirit": {
+   "actual": -2.9,
+   "random/off": -15.9,
+   "random/guard": -7.9,
+   "theme/off": -17.1,
+   "theme/guard": -7.9
+  }
+ },
+ "result": {
+  "corr: theme effect": {
+   "value": -0.005663746213029508,
+   "ci97.5": [
+    -0.06048339576469526,
+    0.0516249699100819
+   ]
+  },
+  "corr: guard effect": {
+   "value": 0.005616514828713254,
+   "ci97.5": [
+    -0.008731244351420402,
+    0.02074025455023077
+   ]
+  },
+  "mae: theme effect": {
+   "value": -0.032509708258105174,
+   "ci97.5": [
+    -0.06118819271811817,
+    -0.004651520909293105
+   ]
+  },
+  "mae: guard effect": {
+   "value": 0.0007037784058780971,
+   "ci97.5": [
+    -0.005701680014902529,
+    0.00757011550308207
+   ]
+  },
+  "corr random/off": {
+   "value": 0.4586736801523394,
+   "ci97.5": [
+    0.3843308698426416,
+    0.5250243602062749
+   ]
+  },
+  "corr random/guard": {
+   "value": 0.4583170130234417,
+   "ci97.5": [
+    0.3803422741925143,
+    0.5262894699447501
+   ]
+  },
+  "corr theme/off": {
+   "value": 0.4470367519816989,
+   "ci97.5": [
+    0.3734728465073095,
+    0.5124034834745065
+   ]
+  },
+  "corr theme/guard": {
+   "value": 0.4586264487680231,
+   "ci97.5": [
+    0.3866978513153082,
+    0.5229718863231215
+   ]
+  },
+  "mae random/off": {
+   "value": 2.1195946140224224,
+   "ci97.5": [
+    1.961662576786973,
+    2.2743184429691143
+   ]
+  },
+  "mae random/guard": {
+   "value": 2.1231607215199553,
+   "ci97.5": [
+    1.9640195516998027,
+    2.2775588384435794
+   ]
+  },
+  "mae theme/off": {
+   "value": 2.0899472348559724,
+   "ci97.5": [
+    1.934335666995374,
+    2.241886300243808
+   ]
+  },
+  "mae theme/guard": {
+   "value": 2.0877886841701954,
+   "ci97.5": [
+    1.9324052124230389,
+    2.2410218681926595
+   ]
+  }
+ },
+ "theme_closer": false,
+ "guard_closer": false,
+ "cards": {
+  "ECL": 209,
+  "EOE": 228,
+  "TLA": 216
+ }
+}
